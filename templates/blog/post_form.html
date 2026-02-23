@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}
+  Blog | 
+  {% if post %}
+    Edit Post
+  {% else %}
+    Create Post
+  {% endif %}
+{% endblock title %}
+
+{% block content %}
+  <section class = 'd-flex flex-column gap-3'>
+    <span class = 'fs-3'>
+      {% if post %}
+        Edit Post
+      {% else %}
+        Create Post
+      {% endif %}
+    </span>
+    <form method = 'post'>
+      {% csrf_token %}
+      {{ form|crispy }}
+      <button class = 'btn btn-sm btn-primary' style = 'min-width: 100px;' type = 'submit'>
+        {% if post %}
+          Edit
+        {% else %}
+          Create
+        {% endif %}
+      </button>
+      {% if post %}
+        <a class = 'btn btn-sm btn-secondary' style = 'min-width: 100px;' href = '{% url "post_detail" post.pk %}'>Cancel</a>
+      {% else %}
+        <a class = 'btn btn-sm btn-secondary' style = 'min-width: 100px;' href = '{% url "post_list" %}'>Cancel</a>
+      {% endif %}
+    </form>
+  </section>
+{% endblock content %}

@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Blog | Post Detail{% endblock title %}
+
+{% block content %}
+  <section class = 'd-flex flex-column gap-3'>
+    <div class = 'd-flex justify-content-between align-items-center'>
+      <span class = 'fs-3'>Posts Detail</span>
+      <a class = 'link-secondary' href = '{% url "post_list" %}'>
+        Back to List
+      </a>
+    </div>
+
+    <article class = 'card'>
+      <div class = 'card-header'>By {{ post.author }} | {{ post.created_at }}</div>
+      <div class = 'card-body'>
+        <span class = 'card-title fs-4'>
+          {{ post.title }}
+        </span>
+        <span class = 'd-block text-secondary'><small>Last updated: {{ post.updated_at }}</small></span>
+        <p class = 'card-text'>{{ post.content|linebreaks }}</p>
+        {% if user == post.author %}
+          <div>
+            <a class = 'btn btn-sm btn-primary' style = 'min-width: 100px;' href = '{% url "post_update" post.pk %}'>
+              Edit
+            </a>
+            <a class = 'btn btn-sm btn-danger' style = 'min-width: 100px;' href = '{% url "post_delete" post.pk %}'>
+              Delete
+            </a>
+          </div>
+        {% endif %}
+      </div>
+    </article>
+
+    <div class = 'd-flex flex-column gap-3'>
+      <span class = 'fs-4'>Comments ({{ post.comments.count }})</span>
+      {% if user.is_authenticated %}
+        <a class = 'align-self-start btn btn-sm btn-secondary' style = 'min-width: 100px;' href = '{% url "comment_create" post.pk %}'>
+          Add Comment
+        </a>
+      {% else %}
+        <span><a class = 'link-secondary' href = '{% url "login" %}'>Log in</a> to add a comment.</span>
+      {% endif %}
+      {% for comment in post.comments.all %}
+        <article class = 'd-flex flex-wrap align-items-start justify-content-between border border-secondary-subtle rounded p-3'>
+          <div>
+            <div class = 'd-flex gap-2 align-items-center'>
+              <span><strong>{{ comment.author }}</strong></span>
+              <span><small>{{ comment.updated_at }}</small></span>
+            </div>
+            <p>{{ comment.content|linebreaks }}</p>
+          </div>
+          
+          {% if user == comment.author %}
+            <div>
+              <a class = 'btn btn-sm btn-primary' style = 'min-width: 100px;' href = '{% url "comment_update" comment.pk %}'>
+                Edit
+              </a>
+              <a class = 'btn btn-sm btn-danger' style = 'min-width: 100px;' href = '{% url "comment_delete" comment.pk %}'>
+                Delete
+              </a>
+            </div>
+          {% endif %}
+        </article>
+        {% empty %}
+          <p class = 'text-secondary'>Comments section is not implemented yet.</p>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock content %}

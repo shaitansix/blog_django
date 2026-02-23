@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Blog{% endblock title %}
+
+{% block content %}
+  <section class = 'd-flex flex-column gap-3'>
+    <span class = 'fs-3'>Posts List</span>
+
+    {% if posts %}
+      {% for post in posts %}
+        <article class = 'card'>
+          <div class = 'card-header'>By {{ post.author }} | {{ post.created_at }}</div>
+          <div class = 'card-body'>
+            <span class = 'card-title fs-4'>
+              <a class = 'link-offset-2 link-underline link-underline-opacity-0 text-black' href = '{% url "post_detail" post.pk %}'>{{ post.title }}</a>
+            </span>
+            <p class = 'card-text'>{{ post.content|linebreaks|truncatechars:150 }}</p>
+            <a class = 'btn btn-sm btn-primary' style = 'min-width: 100px;' href = '{% url "post_detail" post.pk %}'>
+              Read more
+            </a>
+          </div>
+        </article>
+      {% endfor %}
+    {% else %}
+      {% if user.is_authenticated %}
+        <p class = 'alert alert-secondary' role = 'alert'>
+          It looks like there are no posts yet, but you can be the first to share something by creating a <a class = 'link-secondary' href = '{% url "post_create" %}'>new post</a>.
+        </p>
+      {% else %}
+        <p class = 'alert alert-secondary' role = 'alert'>
+          There are no posts available yet; if you’d like to share something, you need to <a class = 'link-secondary' href = '{% url "login" %}'>log in</a> first and then create your post.
+        </p>
+      {% endif %}
+    {% endif %}
+  </section>
+{% endblock content %}
